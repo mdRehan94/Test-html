@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>📱 Islamic App — Single File (Quran 1-30 + Dua + Hadis + Media)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{--primary:#0ea5ff;--muted:#6b7280;--card:#ffffff;}
+    body{font-family:Inter, system-ui, Arial, sans-serif; margin:0; background:#f3f4f6; color:#0f172a;}
+    header{background:var(--primary); color:white; padding:14px 12px; text-align:center; font-size:20px;}
+    .container{padding:18px; max-width:980px; margin:0 auto;}
+    .btn{display:inline-block; padding:10px 14px; background:var(--primary); color:#fff; text-align:center; border-radius:10px; text-decoration:none; font-weight:600; transition:transform .12s ease, background .12s ease; box-shadow:0 6px 18px rgba(2,6,23,0.06); border:none; cursor:pointer;}
+    .btn:hover{transform:scale(1.02); background:#0284c7;}
+    .page{display:none;}
+    .active{display:block;}
+    .top-actions{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:12px 0;}
+    .card{background:var(--card); padding:14px; border-radius:10px; box-shadow:0 6px 20px rgba(2,6,23,0.04); margin:10px 0;}
+    .search{width:100%; padding:10px; border-radius:8px; border:1px solid #e6e9ee; box-sizing:border-box; margin-bottom:12px;}
+    ul{list-style:none; padding:0; margin:0;}
+    li.item{background:#eef2ff; margin:8px 0; padding:10px; border-radius:8px; cursor:default;}
+    .back{display:inline-block; margin-top:12px; padding:8px 12px; background:#ef4444; color:white; border-radius:8px; text-decoration:none; cursor:pointer;}
+    .small{font-size:13px; color:var(--muted);}
+    .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+    textarea{width:100%; min-height:80px; padding:10px; border-radius:8px; border:1px solid #e6e9ee; box-sizing:border-box;}
+    .adminBox{border:2px dashed rgba(14,165,255,0.3); padding:10px; border-radius:8px; margin-top:12px;}
+    .micBtn{width:44px; height:44px; border-radius:50%; border:none; background:#16a34a; color:#fff; font-size:18px; cursor:pointer;}
+    .para-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px;}
+    .para-btn{padding:10px; border-radius:8px; background:#fff; border:1px solid #e6eef9; cursor:pointer; text-align:center;}
+    .para-btn:hover{background:#f1f9ff; transform:translateY(-2px); box-shadow:0 6px 18px rgba(2,6,23,0.04);}
+    .meta{font-size:13px; color:var(--muted);}
+    footer{padding:12px; text-align:center; font-size:13px; color:var(--muted);}
+    .video-list {display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px;}
+    .video-card{background:#fff;padding:8px;border-radius:8px;border:1px solid #e6eef9;}
+    .embed-wrap iframe{width:100%;height:500px;border:0;border-radius:8px;}
+    @media (max-width:520px){ .btn{width:88%;} .para-grid{grid-template-columns:repeat(3,1fr);} .embed-wrap iframe{height:320px;} }
+  </style>
+</head>
+<body>
+  <header>📱 Islamic App — Qur'an(1-30), Dua & Hadis (Single file)</header>
+
+  <div class="container">
+    <!-- HOME -->
+    <div id="home" class="page active">
+      <div class="card">
+        <h2 style="margin:6px 0">Welcome</h2>
+        <p class="small">Use buttons below to open Qur'an Para, Dua, Hadis, Tasbeeh, Calendar or Media (TikTok / Instagram embed & create short).</p>
+        <div class="top-actions">
+          <button class="btn" onclick="openPage('quran')">📖 Qur’an (Para 1–30)</button>
+          <button class="btn" onclick="openPage('dua')">🤲 Dua</button>
+          <button class="btn" onclick="openPage('hadis')">📜 Hadis</button>
+          <button class="btn" onclick="openPage('tasbeeh')">🔢 Tasbeeh Counter</button>
+          <button class="btn" onclick="openPage('calendar')">📅 Islamic Calendar</button>
+          <button class="btn" onclick="openPage('media')">🎥 Media (TikTok / Instagram demo)</button>
+        </div>
+        <p class="small">Admin: enter password prompt on page load to enable add/edit features (saved locally).</p>
+      </div>
+    </div>
+
+    <!-- QUR'AN -->
+    <div id="quran" class="page card">
+      <h2>📖 Qur’an — Para (Juz) 1 to 30</h2>
+      <p class="small">Click a Para (Juz) to view placeholder content (Arabic + short translation). Replace content as needed.</p>
+      <div class="para-grid" id="paraGrid"></div>
+
+      <div id="paraView" style="margin-top:14px; display:none;">
+        <div class="card">
+          <h3 id="paraTitle">Para</h3>
+          <p id="paraArabic" style="font-size:20px; direction:rtl; margin:10px 0;">(Arabic placeholder)</p>
+          <p id="paraTrans" class="small">(Translation placeholder)</p>
+          <div class="row" style="margin-top:10px">
+            <button class="micBtn" title="Recite" onclick="reciteCurrentPara()">🎤</button>
+            <button class="back" onclick="closeParaView()">Close</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="back" onclick="openPage('home')">⬅ Back</button>
+    </div>
+
+    <!-- DUA -->
+    <div id="dua" class="page card">
+      <h2>🤲 Dua</h2>
+      <input class="search" id="searchDua" placeholder="Search Dua..." onkeyup="searchList('duaList', this.value)" />
+      <div id="duaListContainer"><ul id="duaList"></ul></div>
+
+      <div id="duaAdmin" class="adminBox" style="display:none;">
+        <div class="small">Admin: Add new Dua (saved locally)</div>
+        <textarea id="duaInput" placeholder="Type Arabic + translation (separate by newline)."></textarea>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn" onclick="adminAdd('dua')">Add Dua (Admin)</button>
+        </div>
+      </div>
+
+      <button class="back" onclick="openPage('home')">⬅ Back</button>
+    </div>
+
+    <!-- HADIS -->
+    <div id="hadis" class="page card">
+      <h2>📜 Hadis</h2>
+      <input class="search" id="searchHadis" placeholder="Search Hadis..." onkeyup="searchList('hadisList', this.value)" />
+      <div id="hadisListContainer"><ul id="hadisList"></ul></div>
+
+      <div id="hadisAdmin" class="adminBox" style="display:none;">
+        <div class="small">Admin: Add new Hadis (saved locally)</div>
+        <textarea id="hadisInput" placeholder="Type Hadis + reference (separate by newline)."></textarea>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn" onclick="adminAdd('hadis')">Add Hadis (Admin)</button>
+        </div>
+      </div>
+
+      <button class="back" onclick="openPage('home')">⬅ Back</button>
+    </div>
+
+    <!-- TASBEEH -->
+    <div id="tasbeeh" class="page card">
+      <h2>🔢 Tasbeeh Counter</h2>
+      <p class="meta">Session: <strong id="tasbeehSession">0</strong> — Total saved: <strong id="tasbeehTotal">0</strong></p>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn" style="width:140px;" onclick="tasbeehInc()">+1</button>
+        <button class="btn" style="background:#f97316;width:140px;" onclick="tasbeehResetSession()">Reset Session</button>
+        <button class="btn" style="background:#ef4444;width:140px;" onclick="tasbeehResetTotal()">Reset Total</button>
+      </div>
+      <button class="back" onclick="openPage('home')">⬅ Back</button>
+    </div>
+
+    <!-- CALENDAR -->
+    <div id="calendar" class="page card">
+      <h2>📅 Islamic Calendar</h2>
+      <p id="todayDate"></p>
+      <p class="small">(Hijri conversion not built-in; can integrate a Hijri library or API later.)</p>
+      <button class="back" onclick="openPage('home')">⬅ Back</button>
+    </div>
+
+    <!-- MEDIA (TikTok / Instagram demo + local short creator) -->
+    <div id="media" class="page card">
+      <h2>🎥 Media — Create Shorts & Embed</h2>
+      <p class="small">You can record a short video (demo), upload a file, or embed a public Instagram/TikTok post URL. <strong>Note:</strong> real post/upload to Instagram/TikTok requires server/API — here we provide local demo & embed only.</p>
+
+      <div class="card">
+        <h4>Create Short (Record)</h4>
+        <div class="row">
+          <button class="btn" id="startRecBtn">Start Recording (max 30s)</button>
+          <button class="btn" id="stopRecBtn" disabled>Stop</button>
+          <button class="btn" id="downloadRecBtn" disabled>Download</button>
+        </div>
+        <div style="margin-top:8px;">
+          <video id="preview" controls style="width:100%;max-height:360px;background:#000;"></video>
+        </div>
+        <div class="small" style="margin-top:6px;">Recorded clips are stored locally (session). If you want to upload to Instagram/TikTok, download the clip and post from your device.</div>
+      </div>
+
+      <div class="card" style="margin-top:10px;">
+        <h4>Upload Video</h4>
+        <input type="file" id="uploadVideoInput" accept="video/*" />
+        <div id="uploadedList" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card" style="margin-top:10px;">
+        <h4>Embed Instagram / TikTok post</h4>
+        <input id="embedUrl" placeholder="Paste public TikTok or Instagram post URL" style="width:100%;padding:8px;border-radius:6px;border:1px solid #e6e9ee;" />
+        <div class="row" style="margin-top:8px;">
+          <button class="btn" onclick="embedUrlAction()">Embed URL</button>
+          <button class="btn" onclick="mockConnect('tiktok')">Connect TikTok (mock)</button>
+          <button class="btn" onclick="mockConnect('instagram')">Connect Instagram (mock)</button>
+        </div>
+        <div id="embedArea" class="embed-wrap" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card" style="margin-top:10px;">
+        <h4>Local Shorts Library</h4>
+        <div id="localVideos" class="video-list"></div>
+      </div>
+
+      <button class="back" onclick="openPage('home')">⬅ Back</button>
+    </div>
+
+  </div>
+
+  <footer>Made with ❤️ — Admin-only adds saved locally in your browser.</footer>
+
+<script>
+/***********************
+  Base app logic (kept from your original file)
+***********************/
+/* Simple SPA switching */
+function openPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id!=='quran') closeParaView();
+  if(id==='media') initMediaUI();
+}
+
+/* ---------- Para list (1-30) ---------- */
+const paraGrid = document.getElementById('paraGrid');
+const paraData = [];
+for(let i=1;i<=30;i++){
+  paraData.push({
+    id:i,
+    title:`Para ${i}`,
+    arabic:`(Arabic text placeholder for Para ${i})`,
+    translation:`Short translation/summary for Para ${i}.`
+  });
+}
+function renderParaButtons(){
+  paraGrid.innerHTML='';
+  paraData.forEach(p=>{
+    const b = document.createElement('div');
+    b.className='para-btn';
+    b.innerHTML = `<strong>Para ${p.id}</strong><div class="meta">Juz ${p.id}</div>`;
+    b.onclick = ()=>openPara(p.id);
+    paraGrid.appendChild(b);
+  });
+}
+function openPara(id){
+  const p = paraData.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('paraTitle').innerText = `${p.title}`;
+  document.getElementById('paraArabic').innerText = p.arabic;
+  document.getElementById('paraTrans').innerText = p.translation;
+  document.getElementById('paraView').style.display='block';
+  setTimeout(()=> document.getElementById('paraView').scrollIntoView({behavior:'smooth'}),120);
+}
+function closeParaView(){ document.getElementById('paraView').style.display='none'; }
+renderParaButtons();
+
+/* ---------- Dua & Hadis — default data + localStorage ---------- */
+const defaultDuas = [
+  {id: genId(), arabic:'اللّهـمَّ أَنْتَ رَبِّـي لا إلهَ إلاّ أَنْتَ', translation:'O Allah, You are my Lord, there is none worthy of worship except You.'},
+  {id: genId(), arabic:'رَبِّ اغْفِرْ لِي وَارْحَمْنِي', translation:'My Lord, forgive me and have mercy on me.'}
+];
+const defaultHadis = [
+  {id: genId(), text:'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ — Actions are judged by intentions.', ref:'Bukhari & Muslim'},
+  {id: genId(), text:'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ — The best among you are those who learn the Qur’an and teach it.', ref:'Bukhari'}
+];
+function genId(){ return 'id_'+Date.now()+'_'+Math.floor(Math.random()*9999); }
+function loadOrDefault(key, def){ try{ const raw = localStorage.getItem(key); if(!raw) return def; return JSON.parse(raw);}catch(e){ return def; } }
+let duas = loadOrDefault('app_duas_v1', defaultDuas);
+let hadises = loadOrDefault('app_hadis_v1', defaultHadis);
+function saveLists(){ localStorage.setItem('app_duas_v1', JSON.stringify(duas)); localStorage.setItem('app_hadis_v1', JSON.stringify(hadises)); }
+function renderDuas(){ const ul=document.getElementById('duaList'); ul.innerHTML=''; duas.forEach(d=>{ const li=document.createElement('li'); li.className='item'; li.innerHTML=`<div style="font-weight:700; font-size:15px;">${escapeHtml(d.arabic)}</div><div class="small" style="margin-top:6px;">${escapeHtml(d.translation||'')}</div>`; ul.appendChild(li); }); }
+function renderHadis(){ const ul=document.getElementById('hadisList'); ul.innerHTML=''; hadises.forEach(h=>{ const li=document.createElement('li'); li.className='item'; li.innerHTML=`<div style="font-weight:600">${escapeHtml(h.text || '')}</div><div class="small" style="margin-top:6px;">${escapeHtml(h.ref || '')}</div>`; ul.appendChild(li); }); }
+
+/* search utility */
+function searchList(listId, q){
+  q = (q||'').toLowerCase();
+  const items = document.querySelectorAll('#'+listId+' li');
+  items.forEach(li => { li.style.display = li.innerText.toLowerCase().includes(q) ? 'block':'none'; });
+}
+
+/* admin add (kept simple) */
+let isAdmin = false;
+function adminAdd(type){
+  if(!isAdmin){ alert('Admin only'); return; }
+  if(type==='dua'){ const raw = document.getElementById('duaInput').value.trim(); if(!raw){ alert('Enter dua'); return; } const parts = raw.split('\n').map(s=>s.trim()).filter(s=>s); const arabic = parts[0] || raw; const translation = parts.slice(1).join(' ') || ''; duas.unshift({id: genId(), arabic, translation}); saveLists(); renderDuas(); document.getElementById('duaInput').value=''; alert('Dua added (locally)'); }
+  if(type==='hadis'){ const raw = document.getElementById('hadisInput').value.trim(); if(!raw){ alert('Enter hadis'); return; } const parts = raw.split('\n').map(s=>s.trim()).filter(s=>s); const text = parts[0] || raw; const ref = parts.slice(1).join(' ') || ''; hadises.unshift({id: genId(), text, ref}); saveLists(); renderHadis(); document.getElementById('hadisInput').value=''; alert('Hadis added (locally)'); }
+}
+
+/* escape helper */
+function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ---------- Tasbeeh ---------- */
+let sessionCount = 0;
+let totalCount = parseInt(localStorage.getItem('tasbeeh_total_v1')||'0',10) || 0;
+function updateTasbeehUI(){ document.getElementById('tasbeehSession').innerText=sessionCount; document.getElementById('tasbeehTotal').innerText=totalCount; }
+function tasbeehInc(){ sessionCount++; totalCount++; localStorage.setItem('tasbeeh_total_v1', totalCount); updateTasbeehUI(); }
+function tasbeehResetSession(){ sessionCount=0; updateTasbeehUI(); }
+function tasbeehResetTotal(){ if(confirm('Reset total count?')){ totalCount=0; localStorage.setItem('tasbeeh_total_v1', 0); sessionCount=0; updateTasbeehUI(); } }
+
+/* ---------- Calendar ---------- */
+const today = new Date();
+document.getElementById('todayDate').innerText = 'Aaj ki date: ' + today.toDateString();
+
+/* ---------- Mic / TTS for para ---------- */
+function reciteCurrentPara(){
+  const txt = document.getElementById('paraArabic').innerText + ' . ' + document.getElementById('paraTrans').innerText;
+  if(!window.speechSynthesis){ alert('TTS not supported'); return; }
+  const utt = new SpeechSynthesisUtterance(txt);
+  const voices = window.speechSynthesis.getVoices();
+  if(voices && voices.length){
+    const v = voices.find(x=> (x.lang||'').toLowerCase().includes('ar')) || voices[0];
+    if(v) utt.voice = v;
+  }
+  utt.rate = 0.95;
+  window.speechSynthesis.cancel(); window.speechSynthesis.speak(utt);
+}
+
+/* ---------- Admin Mode (prompt on load) ---------- */
+(function init(){
+  renderDuas(); renderHadis(); updateTasbeehUI();
+  setTimeout(()=>{ const pass = prompt('Enter Admin Password (leave blank for normal user):'); if(pass==='786786'){ isAdmin=true; document.getElementById('duaAdmin').style.display='block'; document.getElementById('hadisAdmin').style.display='block'; alert('Admin mode enabled'); } }, 200);
+  document.getElementById('searchDua')?.addEventListener('input', e=>searchList('duaList', e.target.value));
+  document.getElementById('searchHadis')?.addEventListener('input', e=>searchList('hadisList', e.target.value));
+})();
+
+/***********************
+  MEDIA: record/upload/embed (single-file, client-side)
+  - NOTE: This is a demo only. Real upload to Instagram/TikTok requires backend & APIs.
+***********************/
+let mediaRecorder=null;
+let recordedChunks=[];
+let recordedBlobUrls=[]; // session-only
+const preview = document.getElementById('preview');
+const startBtn = document.getElementById('startRecBtn');
+const stopBtn = document.getElementById('stopRecBtn');
+const downloadBtn = document.getElementById('downloadRecBtn');
+const localVideosEl = document.getElementById('localVideos');
+const uploadInput = document.getElementById('uploadVideoInput');
+
+function initMediaUI(){
+  // wire record buttons once
+  startBtn.onclick = startRecording;
+  stopBtn.onclick = stopRecording;
+  downloadBtn.onclick = downloadLastRecording;
+  uploadInput.onchange = handleUpload;
+  renderLocalVideos();
+}
+
+async function startRecording(){
+  // ask camera/mic
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+    preview.srcObject = stream;
+    preview.muted = true;
+    preview.play();
+    recordedChunks = [];
+    mediaRecorder = new MediaRecorder(stream, {mimeType: 'video/webm;codecs=vp9'});
+    mediaRecorder.ondataavailable = (e)=>{ if(e.data && e.data.size>0) recordedChunks.push(e.data); };
+    mediaRecorder.onstop = ()=> {
+      const blob = new Blob(recordedChunks, {type:'video/webm'});
+      const url = URL.createObjectURL(blob);
+      recordedBlobUrls.unshift({url,blob,ts:Date.now()});
+      renderLocalVideos();
+      downloadBtn.disabled = false;
+      // stop tracks
+      stream.getTracks().forEach(t=>t.stop());
+      preview.srcObject = null;
+      preview.src = url;
+    };
+    mediaRecorder.start();
+    startBtn.disabled = true; stopBtn.disabled = false;
+    // auto-stop after 30s
+    setTimeout(()=>{ if(mediaRecorder && mediaRecorder.state==='recording') stopRecording(); }, 30000);
+  }catch(err){
+    alert('Camera/Microphone access denied or not available: ' + err.message);
+  }
+}
+
+function stopRecording(){
+  if(mediaRecorder && mediaRecorder.state==='recording'){ mediaRecorder.stop(); }
+  startBtn.disabled = false; stopBtn.disabled = true;
+}
+
+function downloadLastRecording(){
+  if(recordedBlobUrls.length===0){ alert('No recording'); return; }
+  const rec = recordedBlobUrls[0];
+  const a = document.createElement('a');
+  a.href = rec.url;
+  a.download = 'short_'+rec.ts+'.webm';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+function renderLocalVideos(){
+  localVideosEl.innerHTML = '';
+  recordedBlobUrls.forEach((r, idx)=>{
+    const div = document.createElement('div'); div.className='video-card';
+    div.innerHTML = `<video controls src="${r.url}" style="width:100%;height:auto;border-radius:6px;"></video>
+      <div style="margin-top:6px;" class="row">
+        <button class="btn" onclick="downloadBlob(${idx})">Download</button>
+        <button class="btn" onclick="removeLocal(${idx})">Delete</button>
+        <button class="btn" onclick="reportLocal(${idx})">Report</button>
+      </div>`;
+    localVideosEl.appendChild(div);
+  });
+}
+
+function downloadBlob(idx){
+  const rec = recordedBlobUrls[idx];
+  const a = document.createElement('a'); a.href = rec.url; a.download = 'short_'+rec.ts+'.webm'; document.body.appendChild(a); a.click(); a.remove();
+}
+fu
